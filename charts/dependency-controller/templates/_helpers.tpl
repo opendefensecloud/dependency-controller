@@ -34,7 +34,8 @@ Call with (dict "image" .Values.controller.image "chart" .Chart).
 
 - registry set: it replaces the registry host in repository, or is prepended
   when repository has none. A first path segment counts as a host if it
-  contains "." or ":" or is "localhost", as in Docker image references.
+  contains "." or ":", is "localhost", or has uppercase letters, as in
+  Docker image references.
 - registry empty: repository is used as-is (the pre-registry behaviour).
 - digest set: <name>@<digest>, tag ignored. Otherwise <name>:<tag>, where tag
   defaults to the chart's appVersion.
@@ -45,7 +46,7 @@ Call with (dict "image" .Values.controller.image "chart" .Chart).
 {{- if $image.registry -}}
 {{- $parts := splitList "/" $name -}}
 {{- $first := first $parts -}}
-{{- if and (gt (len $parts) 1) (or (contains "." $first) (contains ":" $first) (eq $first "localhost")) -}}
+{{- if and (gt (len $parts) 1) (or (contains "." $first) (contains ":" $first) (eq $first "localhost") (ne (lower $first) $first)) -}}
 {{- $name = join "/" (rest $parts) -}}
 {{- end -}}
 {{- $name = printf "%s/%s" (trimSuffix "/" $image.registry) $name -}}
