@@ -520,6 +520,17 @@ kubeconfig by stripping the `/clusters/...` workspace path suffix. No
 additional base URL flag is needed (though `kcpBaseHost` can be set to
 override this if your kubeconfig host doesn't follow the standard pattern).
 
+To pull the images from a mirror, for example after an OCM transfer, set only
+the registry. It replaces `ghcr.io` in the image reference. A digest pins the
+exact image, and the tag is then ignored:
+
+```sh
+  --set controller.image.registry=oci-registry.local \
+  --set webhook.image.registry=oci-registry.local \
+  --set controller.image.digest=sha256:<hex> \
+  --set webhook.image.digest=sha256:<hex>
+```
+
 See [`charts/dependency-controller/values.yaml`](../charts/dependency-controller/values.yaml)
 for all available options.
 

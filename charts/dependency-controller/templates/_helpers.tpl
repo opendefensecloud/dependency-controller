@@ -28,6 +28,39 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/component: controller
 {{- end }}
 
+{{/*
+Image reference from an image values block (registry, repository, tag, digest).
+Call with (dict "image" .Values.controller.image "chart" .Chart).
+
+- registry set: it replaces the registry host in repository, or is prepended
+  when repository has none. A first path segment counts as a host if it
+  contains "." or ":", is "localhost", or has uppercase letters, as in
+  Docker image references.
+- registry empty: repository is used as-is (the pre-registry behaviour).
+- digest set: <name>@<digest>, tag ignored. Otherwise <name>:<tag>, where tag
+  defaults to the chart's appVersion.
+*/}}
+{{- define "dependency-controller.image" -}}
+{{- $image := .image -}}
+{{- $name := $image.repository -}}
+{{- if $image.registry -}}
+{{- $parts := splitList "/" $name -}}
+{{- $first := first $parts -}}
+{{- if and (gt (len $parts) 1) (or (contains "." $first) (contains ":" $first) (eq $first "localhost") (ne (lower $first) $first)) -}}
+{{- $name = join "/" (rest $parts) -}}
+{{- end -}}
+{{- $name = printf "%s/%s" (trimSuffix "/" $image.registry) $name -}}
+{{- end -}}
+{{- if $image.digest -}}
+{{- if not (regexMatch "^[a-z0-9]+([+._-][a-z0-9]+)*:[a-zA-Z0-9=_-]+$" $image.digest) -}}
+{{- fail (printf "image digest %q is not a valid digest, expected e.g. sha256:<hex>" $image.digest) -}}
+{{- end -}}
+{{- printf "%s@%s" $name $image.digest -}}
+{{- else -}}
+{{- printf "%s:%s" $name (toString ($image.tag | default .chart.AppVersion)) -}}
+{{- end -}}
+{{- end }}
+
 {{- define "dependency-controller.serviceAccountName" -}}
 {{- if .Values.controller.serviceAccount.create }}
 {{- default (include "dependency-controller.fullname" .) .Values.controller.serviceAccount.name }}

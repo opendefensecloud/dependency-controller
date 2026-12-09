@@ -21,7 +21,7 @@ spec:
       serviceAccountName: {{ include "dependency-controller.webhook.serviceAccountName" . }}
       containers:
         - name: webhook
-          image: "{{ .Values.webhook.image.repository }}:{{ .Values.webhook.image.tag | default .Chart.AppVersion }}"
+          image: {{ include "dependency-controller.image" (dict "image" .Values.webhook.image "chart" .Chart) | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command:
             - /dependency-webhook

@@ -16,9 +16,18 @@ kcpBaseHost: ""
 
 # Controller configuration.
 controller:
+  # Rendered as <registry>/<repository>:<tag>, or <registry>/<repository>@<digest>
+  # when digest is set (tag is then ignored).
+  # - registry: when set, replaces the registry host in repository (or is
+  #   prepended if repository has none), e.g. "oci-registry.local" to pull from
+  #   a mirror. Empty uses repository as-is.
+  # - tag: defaults to the chart's appVersion.
+  # - digest: e.g. "sha256:<hex>", pins the image to an exact artifact.
   image:
+    registry: ""
     repository: ghcr.io/opendefensecloud/dependency-controller
     tag: ""
+    digest: ""
 
   replicas: 1
 
@@ -49,9 +58,12 @@ controller:
 
 # Webhook server configuration.
 webhook:
+  # Same fields and rendering as controller.image.
   image:
+    registry: ""
     repository: ghcr.io/opendefensecloud/dependency-webhook
     tag: ""
+    digest: ""
 
   replicas: 1
 
