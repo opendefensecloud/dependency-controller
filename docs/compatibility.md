@@ -10,7 +10,7 @@ what happens outside that range.
 | 0.33.x (≥ 0.33.6) | 1.36 | **Supported** | `make test`, `make test-e2e` |
 | ≤ 0.32.x | ≤ 1.36 | **Not supported** | — |
 
-Tested at 0.33.6, the version listed in `KCP_VERSIONS`. Run kcp 0.33.6 or a later
+Tested at 0.33.7, the version listed in `KCP_VERSIONS`. Run kcp 0.33.6 or a later
 0.33.x patch release: earlier 0.33 patch releases are affected by security advisories
 fixed in 0.33.6 (see below).
 
@@ -44,12 +44,12 @@ list the matrix targets iterate over. Both are overridable:
 
 ```sh
 make test                              # primary version only (KCP_VERSION)
-make test KCP_VERSION=0.33.6           # one specific version
+make test KCP_VERSION=0.33.7           # one specific version
 make test-matrix                       # every version in KCP_VERSIONS
 
 make test-e2e                          # primary version (KCP_VERSION)
 make test-e2e-kcp-matrix               # every version in KCP_VERSIONS
-E2E_KCP_VERSION=0.33.6 make test-e2e   # one specific version
+E2E_KCP_VERSION=0.33.7 make test-e2e   # one specific version
 E2E_KCP_VERSION= make test-e2e         # whatever kcp-operator defaults to
 ```
 
@@ -58,9 +58,10 @@ suite, `E2E_KCP_VERSION` sets `spec.image.tag` on the kcp-operator `RootShard`, 
 and `FrontProxy` resources, and defaults to `KCP_VERSION`.
 
 That default matters: kcp-operator ships its own pinned kcp version (chart 0.7.13 runs
-operator v0.10.3, which defaults to kcp v0.33.6). The two happen to match today, but
-they drift independently. Without pinning the image explicitly, a later operator bump
-would silently change which kcp version the e2e suite exercises.
+operator v0.10.3, which defaults to kcp v0.33.6, while `KCP_VERSION` is 0.33.7). The
+two drift independently. Without pinning the image explicitly, the e2e suite would
+test whatever the operator defaults to, and a later operator bump would silently
+change it.
 Set `E2E_KCP_VERSION=` (empty) to fall back to the operator's default deliberately.
 
 `make test-e2e-kcp-matrix` is independent of `make test-e2e-matrix`, which iterates
