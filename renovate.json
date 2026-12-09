@@ -37,6 +37,22 @@
       "groupName": "ginkgo"
     },
     {
+      "matchPackageNames": [
+        "google/osv-scanner-action",
+        "github.com/google/osv-scanner/v2/cmd/osv-scanner"
+      ],
+      "groupName": "osv-scanner"
+    },
+    {
+      "description": "The kcp SDK, apigen and the kcp server the tests run against move together (ADR-001).",
+      "matchPackageNames": [
+        "github.com/kcp-dev/sdk",
+        "github.com/kcp-dev/sdk/cmd/apigen",
+        "kcp-dev/kcp"
+      ],
+      "groupName": "kcp"
+    },
+    {
       "matchManagers": ["helm-values"],
       "matchPackageNames": [
         "ghcr.io/opendefensecloud/dependency-controller",
@@ -78,6 +94,24 @@
       ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "opendefensecloud/dev-kit",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "kcp server version used by make test, the CI matrix and docs/compatibility.md",
+      "managerFilePatterns": [
+        "Makefile",
+        ".github/workflows/golang.yaml",
+        "docs/compatibility.md"
+      ],
+      "matchStrings": [
+        "KCP_VERSIONS? \\?= (?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "kcp-version: \\[\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"\\]",
+        "Tested at (?<currentValue>\\d+\\.\\d+\\.\\d+), the version listed in"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kcp-dev/kcp",
+      "extractVersionTemplate": "^v(?<version>.+)$",
       "versioningTemplate": "semver"
     },
     {
