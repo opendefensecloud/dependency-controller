@@ -37,6 +37,36 @@
       "groupName": "ginkgo"
     },
     {
+      "matchPackageNames": [
+        "google/osv-scanner-action",
+        "github.com/google/osv-scanner/v2/cmd/osv-scanner"
+      ],
+      "groupName": "osv-scanner"
+    },
+    {
+      "description": "The kcp SDK, apigen and the kcp server the tests run against move together (ADR-001).",
+      "matchPackageNames": [
+        "github.com/kcp-dev/sdk",
+        "github.com/kcp-dev/sdk/cmd/apigen",
+        "kcp-dev/kcp"
+      ],
+      "groupName": "kcp"
+    },
+    {
+      "description": "Patches on the supported kcp / Kubernetes line get their own PR. Otherwise a held minor update (e.g. kcp 0.34 with k8s 1.37) hides them.",
+      "matchPackageNames": [
+        "github.com/kcp-dev/sdk",
+        "github.com/kcp-dev/sdk/cmd/apigen",
+        "kcp-dev/kcp",
+        "github.com/kcp-dev/multicluster-provider",
+        "github.com/kcp-dev/multicluster-provider/client",
+        "k8s.io/**",
+        "sigs.k8s.io/controller-runtime",
+        "sigs.k8s.io/multicluster-runtime"
+      ],
+      "separateMinorPatch": true
+    },
+    {
       "matchManagers": ["helm-values"],
       "matchPackageNames": [
         "ghcr.io/opendefensecloud/dependency-controller",
@@ -48,6 +78,12 @@
       "description": "Renovate only gets release timestamps for Docker Hub tags, not for digests or other registries. Without one, the default timestamp-required behaviour holds those updates (e.g. the distroless and golang digests) at minimumReleaseAge forever.",
       "matchDatasources": ["docker"],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Docker Hub timestamps come from tag_last_pushed, which resets on every rebuild of the official golang image, so the image never reaches minimumReleaseAge. The Go version itself stays gated through go.mod and flake.nix (golang-version datasource).",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["golang"],
+      "minimumReleaseAge": "0"
     }
   ],
   "customManagers": [
@@ -78,6 +114,24 @@
       ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "opendefensecloud/dev-kit",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "kcp server version used by make test, the CI matrix and docs/compatibility.md",
+      "managerFilePatterns": [
+        "Makefile",
+        ".github/workflows/golang.yaml",
+        "docs/compatibility.md"
+      ],
+      "matchStrings": [
+        "KCP_VERSIONS? \\?= (?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "kcp-version: \\[\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"\\]",
+        "Tested at (?<currentValue>\\d+\\.\\d+\\.\\d+), the version listed in"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kcp-dev/kcp",
+      "extractVersionTemplate": "^v(?<version>.+)$",
       "versioningTemplate": "semver"
     },
     {
