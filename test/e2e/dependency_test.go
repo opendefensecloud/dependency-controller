@@ -56,6 +56,33 @@ var _ = Describe("Dependency Controller E2E", Ordered, func() {
 		})
 	})
 
+	It("should block Subnet deletion while a VM lists it in subnetRefs", func() {
+		By("creating the subnets in consumer1")
+		applyFixtureToWS(wsConsumer1, filepath.Join(fixturesDir, "subnet-my-subnet-a.yaml"), nil)
+		applyFixtureToWS(wsConsumer1, filepath.Join(fixturesDir, "subnet-my-subnet-b.yaml"), nil)
+		applyFixtureToWS(wsConsumer1, filepath.Join(fixturesDir, "subnet-free-subnet.yaml"), nil)
+
+		By("waiting for the webhook to block deletion of the second listed subnet")
+		waitFor(time.Minute, "webhook blocks my-subnet-b deletion", func() error {
+			out, err := kcpctlNoFail(wsConsumer1, "delete", "subnet", "my-subnet-b", "--namespace", "default")
+			if err == nil {
+				applyFixtureToWS(wsConsumer1, filepath.Join(fixturesDir, "subnet-my-subnet-b.yaml"), nil)
+				return fmt.Errorf("deletion was not blocked, recreated subnet")
+			}
+			if strings.Contains(out, "still referenced by") && strings.Contains(out, "VirtualMachine/my-vm") {
+				return nil
+			}
+
+			return fmt.Errorf("unexpected output: %s", out)
+		})
+
+		By("deleting a subnet no VM lists")
+		waitFor(30*time.Second, "free-subnet deletion allowed", func() error {
+			_, err := kcpctlNoFail(wsConsumer1, "delete", "subnet", "free-subnet", "--namespace", "default")
+			return err
+		})
+	})
+
 	It("should still block VPC deletion when one of multiple dependents is removed", func() {
 		By("creating a second VM referencing the same VPC")
 		applyFixtureToWS(wsConsumer1, filepath.Join(fixturesDir, "vm-second-vm.yaml"), nil)

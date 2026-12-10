@@ -7,3 +7,6 @@ spec:
   cpu: 4
   vpcRef:
     name: my-vpc
+  subnetRefs:
+    - name: my-subnet-a
+    - name: my-subnet-b

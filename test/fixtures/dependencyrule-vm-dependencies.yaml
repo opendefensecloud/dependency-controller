@@ -18,3 +18,11 @@ spec:
       resource: vpcs
       fieldRef:
         path: ".spec.vpcRef.name"
+    - apiExportRef:
+        path: ${NETWORK_PROVIDER_PATH}
+        name: network.test.io
+      group: network.test.io
+      version: v1
+      resource: subnets
+      fieldRef:
+        path: ".spec.subnetRefs[*].name"
