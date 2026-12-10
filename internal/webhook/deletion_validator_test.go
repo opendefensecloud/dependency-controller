@@ -188,6 +188,61 @@ func TestListDependents_NamespaceQualification(t *testing.T) {
 	})
 }
 
+func vmWithSubnets(namespace, name string, subnets ...string) *unstructured.Unstructured {
+	refs := make([]any, 0, len(subnets))
+	for _, s := range subnets {
+		refs = append(refs, map[string]any{"name": s})
+	}
+
+	return &unstructured.Unstructured{Object: map[string]any{
+		"apiVersion": "compute.test.io/v1",
+		"kind":       "VirtualMachine",
+		"metadata":   map[string]any{"name": name, "namespace": namespace},
+		"spec":       map[string]any{"subnetRefs": refs},
+	}}
+}
+
+func TestListDependents_ListPath(t *testing.T) {
+	vmGVR := schema.GroupVersionResource{Group: "compute.test.io", Version: "v1", Resource: "virtualmachines"}
+	subnetGVR := schema.GroupVersionResource{Group: "network.test.io", Version: "v1", Resource: "subnets"}
+
+	entry := RuleEntry{
+		State: &RuleState{
+			DependentGVR: vmGVR,
+			DependentGVK: schema.GroupVersionKind{Group: "compute.test.io", Version: "v1", Kind: "VirtualMachine"},
+		},
+		MatchedField: IndexedField{FieldPath: ".spec.subnetRefs[*].name", TargetGVR: subnetGVR},
+	}
+
+	dyn := dynamicfake.NewSimpleDynamicClientWithCustomListKinds(
+		runtime.NewScheme(),
+		map[schema.GroupVersionResource]string{vmGVR: "VirtualMachineList"},
+		vmWithSubnets("team-a", "vm1", "a", "b"),
+		vmWithSubnets("team-a", "vm2", "c"),
+		vmWithSubnets("team-a", "vm3", "b", "b"),
+	)
+
+	v := &DeletionValidator{}
+
+	t.Run("any list entry matching blocks, once per dependent", func(t *testing.T) {
+		got, err := v.listDependents(context.Background(), dyn, entry, "b", "team-a")
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		assertBlockers(t, got, []string{"VirtualMachine/vm1", "VirtualMachine/vm3"})
+	})
+
+	t.Run("no list entry matching allows deletion", func(t *testing.T) {
+		got, err := v.listDependents(context.Background(), dyn, entry, "d", "team-a")
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if len(got) != 0 {
+			t.Errorf("blockers = %v, want none", got)
+		}
+	})
+}
+
 func assertBlockers(t *testing.T, got, want []string) {
 	t.Helper()
 	sort.Strings(got)
