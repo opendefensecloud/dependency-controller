@@ -112,11 +112,13 @@ type DependencyTarget struct {
 // FieldReference describes a field path in the dependent resource that points to the dependency.
 type FieldReference struct {
 	// Path is a dot-notation path in the dependent resource pointing to the dependency's name.
-	// For example, ".spec.vpcRef.name". The leading dot is optional. Array indexing
-	// and wildcards are not supported.
+	// For example, ".spec.vpcRef.name". The leading dot is optional. A segment may end
+	// in "[*]" to match every element of a list, e.g. ".spec.subnetRefs[*].name" or
+	// ".spec.subnetNames[*]"; deletion is blocked if any element matches. Numeric
+	// indexes and filters are not supported.
 	// +kubebuilder:validation:MinLength=2
 	// +kubebuilder:validation:MaxLength=253
-	// +kubebuilder:validation:Pattern=`^\.?[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)+$`
+	// +kubebuilder:validation:Pattern=`^\.?[a-zA-Z_][a-zA-Z0-9_]*(\[\*\])?(\.[a-zA-Z_][a-zA-Z0-9_]*(\[\*\])?)+$`
 	Path string `json:"path"`
 }
 

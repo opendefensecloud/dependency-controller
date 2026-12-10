@@ -77,7 +77,7 @@ spec:
       version: v1alpha1
       resource: subnets
       fieldRef:
-        path: ".spec.subnetRef.name"
+        path: ".spec.subnetRefs[*].name"
 ```
 
 ### Two Binaries

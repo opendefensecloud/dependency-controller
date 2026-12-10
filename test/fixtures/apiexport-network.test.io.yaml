@@ -9,3 +9,8 @@ spec:
       schema: v1.vpcs.network.test.io
       storage:
         crd: {}
+    - group: network.test.io
+      name: subnets
+      schema: v1.subnets.network.test.io
+      storage:
+        crd: {}

@@ -93,6 +93,7 @@ var _ = Describe("Dependency Controller", Ordered, func() {
 
 		applyFixtures(ctx, cli, networkProvPath,
 			"../../test/fixtures/apiresourceschema-vpcs.yaml",
+			"../../test/fixtures/apiresourceschema-subnets.yaml",
 			"../../test/fixtures/apiexport-network.test.io.yaml",
 		)
 
@@ -288,6 +289,30 @@ var _ = Describe("Dependency Controller", Ordered, func() {
 
 				return false, fmt.Sprintf("forbidden but not a dependency block: %v", err)
 			}, wait.ForeverTestTimeout, 100*time.Millisecond, "waiting for webhook to block deletion")
+		})
+
+		It("should block Subnet deletion while a VM lists it in subnetRefs", func() {
+			By("creating the subnets in consumer1")
+			applyFixture(ctx, cli, consumer1Path, "../../test/fixtures/subnet-my-subnet-a.yaml", nil)
+			applyFixture(ctx, cli, consumer1Path, "../../test/fixtures/subnet-my-subnet-b.yaml", nil)
+			applyFixture(ctx, cli, consumer1Path, "../../test/fixtures/subnet-free-subnet.yaml", nil)
+
+			By("waiting for the webhook to block deletion of the second listed subnet")
+			envtest.Eventually(GinkgoT(), func() (bool, string) {
+				err := cli.Cluster(consumer1Path).Delete(ctx, loadFixture("../../test/fixtures/subnet-my-subnet-b.yaml", nil))
+				if err == nil || apierrors.IsNotFound(err) {
+					_ = cli.Cluster(consumer1Path).Create(ctx, loadFixture("../../test/fixtures/subnet-my-subnet-b.yaml", nil))
+					return false, "deletion was not blocked, recreated subnet"
+				}
+				if apierrors.IsForbidden(err) && strings.Contains(err.Error(), "still referenced by") && strings.Contains(err.Error(), "VirtualMachine/my-vm") {
+					return true, ""
+				}
+
+				return false, fmt.Sprintf("unexpected error: %v", err)
+			}, wait.ForeverTestTimeout, 100*time.Millisecond, "waiting for webhook to block subnet deletion")
+
+			By("deleting a subnet no VM lists — should succeed")
+			Expect(cli.Cluster(consumer1Path).Delete(ctx, loadFixture("../../test/fixtures/subnet-free-subnet.yaml", nil))).To(Succeed())
 		})
 
 		It("should not affect consumer2 where there are no VMs", func() {

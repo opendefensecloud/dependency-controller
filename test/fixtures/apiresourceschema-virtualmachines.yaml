@@ -33,4 +33,11 @@ spec:
                 properties:
                   name:
                     type: string
+              subnetRefs:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
       subresources: {}

@@ -772,7 +772,8 @@ Here's the flow that makes Step 6e work:
    `{frontProxy}/clusters/{clusterName}`, and lists VirtualMachines in that
    namespace
 7. It filters by field path: "any VMs where `.spec.vpcRef.name` equals
-   `my-vpc`?" -- finds `my-vm` and denies the deletion
+   `my-vpc`?" (for a list path such as `.spec.subnetRefs[*].name`: "any VMs
+   with an entry equal to `my-subnet`?") -- finds `my-vm` and denies the deletion
 
 ## Multi-shard considerations
 

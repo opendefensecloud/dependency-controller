@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/kcp-dev/logicalcluster/v3"
@@ -185,8 +186,7 @@ func (v *DeletionValidator) listDependents(
 
 	var blockers []string
 	for _, item := range list.Items {
-		val := fieldpath.Resolve(item.Object, entry.MatchedField.FieldPath)
-		if val == targetName {
+		if slices.Contains(fieldpath.Resolve(item.Object, entry.MatchedField.FieldPath), targetName) {
 			// A namespaced target is listed within its own namespace, so names
 			// are already unique and the namespace segment would be redundant.
 			// A cluster-scoped target is listed across all namespaces, so qualify
