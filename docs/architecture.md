@@ -327,7 +327,7 @@ spec:
 `spec.dependent.apiExportName` -- the APIExport in the same workspace that provides this type.
 `spec.dependent.resource` -- the plural resource name, used to construct the GVR for dynamic client queries.
 `spec.dependencies[]` -- the resource types being referenced (the ones being protected).
-`spec.dependencies[].fieldRef.path` -- where in the dependent resource the reference lives.
+`spec.dependencies[].fieldRef.path` -- where in the dependent resource the reference lives. A segment ending in `[*]` steps into a list, e.g. `.spec.subnetRefs[*].name`.
 
 ### RuleRegistry (`internal/webhook/rule_registry.go`)
 
@@ -345,10 +345,13 @@ Key operations:
 
 ### Field Path Resolution (`internal/fieldpath/fieldpath.go`)
 
-[`fieldpath.Resolve`](../internal/fieldpath/fieldpath.go) extracts a string value
-from an unstructured object given a dot-notation path (e.g., `.spec.vpcRef.name`).
-Used by the webhook to filter dependent resources by matching field values against
-the deleted resource name.
+[`fieldpath.Resolve`](../internal/fieldpath/fieldpath.go) returns every string value
+in an unstructured object at a dot-notation path (e.g., `.spec.vpcRef.name`). A
+segment ending in `[*]` steps into every element of a list, so
+`.spec.subnetRefs[*].name` yields one value per list entry and
+`.spec.subnetNames[*]` reads a plain list of names. The webhook blocks deletion
+when any of the values equals the deleted resource's name. See
+[ADR-002](../architecture/ADR-002-list-field-references.md).
 
 ---
 

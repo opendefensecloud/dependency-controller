@@ -118,7 +118,7 @@ func TestCRDFieldValidation(t *testing.T) {
 		},
 		{
 			path:      "spec.dependencies.items.fieldRef.path",
-			pattern:   `^\.?[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)+$`,
+			pattern:   `^\.?[a-zA-Z_][a-zA-Z0-9_]*(\[\*\])?(\.[a-zA-Z_][a-zA-Z0-9_]*(\[\*\])?)+$`,
 			minLength: 2,
 			maxLength: 253,
 			valid: []string{
@@ -128,19 +128,30 @@ func TestCRDFieldValidation(t *testing.T) {
 				".metadata.name",
 				".a.b",
 				"_under.score",
+				".spec.subnetRefs[*].name",
+				".spec.subnetNames[*]",
+				".spec.nics[*].subnetRefs[*].name",
+				"spec.subnetRefs[*].name",
 			},
 			invalid: []string{
 				"",
 				".",
-				".spec",             // single segment after optional dot
-				".spec.",            // trailing dot
-				"..foo.bar",         // empty first segment
-				".spec..foo",        // empty middle segment
-				".1foo.bar",         // segment starts with digit
-				".spec[0].name",     // array indexing — fieldpath.Resolve doesn't support it
-				".spec.*.name",      // wildcard — not supported
-				".spec.foo-bar.baz", // hyphen — not a Go-ish identifier
-				".spec.foo bar.baz", // whitespace
+				".spec",                            // single segment after optional dot
+				".spec.",                           // trailing dot
+				"..foo.bar",                        // empty first segment
+				".spec..foo",                       // empty middle segment
+				".1foo.bar",                        // segment starts with digit
+				".spec[0].name",                    // numeric index — only [*] is supported
+				".spec.*.name",                     // wildcard — not supported
+				".spec.foo-bar.baz",                // hyphen — not a Go-ish identifier
+				".spec.foo bar.baz",                // whitespace
+				".spec.subnetRefs[].name",          // bare brackets
+				".spec.subnetRefs[0].name",         // numeric index
+				".spec.subnetRefs[*]name",          // no dot after the wildcard
+				".spec.subnetRefs.[*]",             // wildcard as its own segment
+				".spec.subnetNames[*][*]",          // double wildcard
+				".spec[*]",                         // single segment
+				".spec.subnetRefs[?(@.name)].name", // filter
 			},
 		},
 	}
