@@ -10,7 +10,7 @@ what happens outside that range.
 | 0.33.x (≥ 0.33.6) | 1.36 | **Supported** | `make test`, `make test-e2e` |
 | ≤ 0.32.x | ≤ 1.36 | **Not supported** | — |
 
-Tested at 0.33.8, the version listed in `KCP_VERSIONS`. Run kcp 0.33.6 or a later
+Tested at 0.34.1, the version listed in `KCP_VERSIONS`. Run kcp 0.33.6 or a later
 0.33.x patch release: earlier 0.33 patch releases are affected by security advisories
 fixed in 0.33.6 (see below).
 
