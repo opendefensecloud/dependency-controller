@@ -7,7 +7,7 @@ require (
 	github.com/kcp-dev/multicluster-provider v0.9.1
 	github.com/kcp-dev/multicluster-provider/client v0.9.0
 	github.com/kcp-dev/sdk v0.33.8
-	github.com/onsi/ginkgo/v2 v2.36.0
+	github.com/onsi/ginkgo/v2 v2.37.0
 	github.com/onsi/gomega v1.45.0
 	k8s.io/api v0.36.8
 	k8s.io/apiextensions-apiserver v0.36.8
