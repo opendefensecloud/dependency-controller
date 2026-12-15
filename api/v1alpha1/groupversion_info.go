@@ -1,4 +1,4 @@
-// Copyright 2026 BWI GmbH and Dependency Controller contributors
+// Copyright BWI GmbH and Dependency Controller contributors
 // SPDX-License-Identifier: Apache-2.0
 
 package v1alpha1
